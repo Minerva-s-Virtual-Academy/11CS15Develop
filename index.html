@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 11 Lesson Build: Boolean Flags, While Loops &amp; Trickier Problems (Edexcel IGCSE)</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root {
+    --blue: #007ba6;
+    --text: #333333;
+    --muted: #5f6b73;
+    --card: #fafafa;
+    --border: #e0e0e0;
+    --teal: #00796b;
+    --teal-bg: #e0f2f1;
+    --red: #c62828;
+    --grey-bg: #f5f5f5;
+    --grey-line: #78909c;
+    --dark: #263238;
+    --dark-text: #eceff1;
+    --pass-bg: #e8f5e9;
+    --fail-bg: #fdecea;
+    --hint-bg: #fff8e1;
+    --hint-line: #f9a825;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .page { max-width: 900px; margin: 0 auto; padding: 10px 16px 40px; }
+  .timebar {
+    background: #eceff1;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: right;
+    margin: 10px 0 25px;
+    border-right: 5px solid var(--blue);
+    font-size: 14px;
+  }
+  h1 {
+    color: var(--blue);
+    border-bottom: 3px solid var(--blue);
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+  h3 { color: var(--blue); margin-top: 0; font-size: 1.2rem; }
+  h4 { color: var(--blue); margin: 20px 0 6px; font-size: 1rem; }
+  .intro { font-size: 15px; }
+  .status { font-size: 14px; color: var(--muted); margin: 0 0 25px; }
+  .card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+    scroll-margin-top: 10px;
+  }
+  .instruction {
+    color: var(--teal);
+    background: var(--teal-bg);
+    padding: 10px 15px;
+    border-left: 5px solid var(--teal);
+    border-radius: 4px;
+    margin-bottom: 15px;
+    font-weight: bold;
+  }
+  .key { color: var(--red); font-weight: bold; }
+  .guide {
+    background: var(--grey-bg);
+    border-left: 4px solid var(--grey-line);
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 4px;
+  }
+  .guide ul { margin: 5px 0 0; padding-left: 20px; font-size: 14px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eceff1;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  pre.dark {
+    background: var(--dark);
+    color: var(--dark-text);
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    margin: 8px 0;
+  }
+  p code, li code, td code { white-space: nowrap; }
+  pre.dark code { background: none; padding: 0; color: inherit; font-size: inherit; white-space: pre; }
+  pre.dark .c { color: #80cbc4; }
+  .table-wrap { overflow-x: auto; margin: 10px 0; }
+  table.std { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.std th { background: var(--blue); color: #ffffff; padding: 8px; text-align: left; border: 1px solid var(--border); }
+  table.std td { padding: 8px; border: 1px solid var(--border); background: #ffffff; vertical-align: top; }
+  table.std a { color: var(--blue); text-decoration: none; }
+  table.std a:hover { text-decoration: underline; }
+
+  /* Interactive Trace Table */
+  table.trace {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    background: #ffffff;
+    text-align: center;
+  }
+  table.trace th {
+    background: var(--blue);
+    color: #ffffff;
+    padding: 8px 6px;
+    border: 1px solid var(--border);
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+  }
+  table.trace th code {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    padding: 2px 6px;
+  }
+  table.trace td {
+    padding: 6px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+  }
+  table.trace td.given {
+    background: #f7f9fa;
+    color: var(--muted);
+    font-weight: bold;
+  }
+  table.trace input.t-in {
+    width: 100%;
+    min-width: 72px;
+    padding: 5px 6px;
+    border: 1px solid #cfd8dc;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    text-align: center;
+    background: #fbfcfc;
+    color: var(--text);
+  }
+  table.trace input.t-in:focus { outline: 2px solid #4fb3d9; border-color: var(--blue); }
+  table.trace input.t-in.cell-ok { background: var(--pass-bg); border-color: #2e7d32; color: #1b5e20; font-weight: bold; }
+  table.trace input.t-in.cell-bad { background: var(--fail-bg); border-color: var(--red); color: #b71c1c; font-weight: bold; }
+  .trace-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .trace-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 4px; font-size: 14px; white-space: pre-wrap; }
+  .trace-fb.pass { display: block; background: var(--pass-bg); color: #1b5e20; font-weight: bold; }
+  .trace-fb.fail { display: block; background: var(--fail-bg); color: #b71c1c; }
+
+  /* Interactive Stepper (Modelling) */
+  .step-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--blue);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .step-code {
+    background: var(--dark);
+    color: var(--dark-text);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin: 8px 0;
+    line-height: 1.55;
+  }
+  .step-line { padding: 1px 6px; border-radius: 3px; }
+  .step-line.active { background: #007ba6; color: #ffffff; font-weight: bold; }
+  .step-state {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .state-pill {
+    background: #eceff1;
+    border: 1px solid #cfd8dc;
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+  }
+  .state-pill strong { color: var(--blue); }
+
+  .task {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--blue);
+    border-radius: 6px;
+    padding: 4px 16px 16px;
+    margin-top: 20px;
+  }
+  .task h4 { margin-top: 12px; }
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 6px; }
+
+  /* Sandbox */
+  .sandbox { border: 1px solid #cfd8dc; border-radius: 6px; overflow: hidden; margin: 12px 0; background: #fff; }
+  .sandbox-head { background: var(--blue); color: #fff; font-size: 13px; padding: 6px 10px; font-weight: bold; }
+  .sandbox textarea {
+    display: block; width: 100%; min-height: 150px;
+    border: 0; border-bottom: 1px solid #cfd8dc;
+    padding: 10px;
+    font-family: Consolas, "Courier New", monospace; font-size: 14px; line-height: 1.5;
+    resize: vertical; background: #fbfcfc; color: #1b1f23; tab-size: 4;
+    white-space: pre; overflow-x: auto;
+  }
+  .sandbox textarea:focus { outline: 2px solid #4fb3d9; outline-offset: -2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; background: #f5f7f8; border-bottom: 1px solid #cfd8dc; }
+  button { font: inherit; font-size: 14px; border-radius: 4px; padding: 6px 14px; cursor: pointer; border: 1px solid transparent; font-weight: bold; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .run { background: var(--blue); color: #fff; }
+  .run:hover { background: #00627f; }
+  .check { background: var(--teal); color: #fff; }
+  .check:hover { background: #005a4f; }
+  .reset { background: #fff; color: var(--text); border-color: #cfd8dc; font-weight: normal; }
+  .reset:hover { background: #eceff1; }
+  .output {
+    margin: 0; min-height: 44px; padding: 10px 12px;
+    background: var(--dark); color: var(--dark-text);
+    font-family: Consolas, "Courier New", monospace; font-size: 14px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .output.error { color: #ffab91; }
+  .feedback { display: none; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; border-top: 1px solid #cfd8dc; font-weight: bold; }
+  .feedback.pass { display: block; background: var(--pass-bg); color: #1b5e20; }
+  .feedback.fail { display: block; background: var(--fail-bg); color: #b71c1c; font-family: Consolas, "Courier New", monospace; font-weight: normal; }
+
+  details { border-radius: 4px; padding: 8px 12px; margin-top: 10px; }
+  details.answer { background: var(--teal-bg); border: 1px solid #b2dfdb; }
+  details.hint { background: var(--hint-bg); border: 1px solid #ffe082; }
+  summary { cursor: pointer; font-weight: bold; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details.answer summary { color: var(--teal); }
+  details.hint summary { color: #8d6e00; }
+  details[open] summary { margin-bottom: 6px; }
+
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { margin: 8px 0; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { width: 18px; height: 18px; margin-top: 3px; flex: 0 0 18px; accent-color: var(--teal); }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.45rem; }
+    .card { padding: 16px 14px; }
+    .buttons button { flex: 1 1 auto; }
+  }
+
+  .idea {
+    background: #e1f3f9;
+    border-left: 5px solid var(--blue);
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="timebar">⏱️ Year 11 Lesson Build | Estimated Time: 35–40 minutes</div>
+<h1>Boolean Flags, While Loops &amp; Trickier Problems</h1>
+<p class="intro">Some problems can’t be solved with a fixed <code>for</code> loop because you don’t know in advance when to stop—for example, searching an array until a target is found, or letting a user keep trying until they enter valid data. Today you will use a <span class="key">Boolean flag</span> with a <span class="key">while loop</span>, step through a modelled example, and solve three progressively less-scaffolded problems.</p>
+<p class="status" id="py-status">⏳ Loading Python… the first run takes a few seconds.</p>
+
+<!-- ================= OVERVIEW ================= -->
+<div class="card">
+  <h3>🗺️ Lesson Roadmap</h3>
+  <div class="table-wrap">
+  <table class="std">
+    <thead><tr><th>Stage</th><th>What you will do</th><th>Scaffold Level</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#part1"><strong>1. Modelled Example</strong></a></td><td>Step through a Boolean-flag <code>while</code> loop line by line</td><td>Worked Model</td><td>8 min</td></tr>
+      <tr><td><a href="#part2"><strong>2. Trace Table Check</strong></a></td><td>Dry-run a flag-controlled linear search by hand</td><td>Interactive Check</td><td>7 min</td></tr>
+      <tr><td><a href="#part3"><strong>3. Practice Tasks (1 → 3)</strong></a></td><td>PIN Validator → File Search → Inventory Menu Challenge</td><td>High → Med → Low</td><td>20 min</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ================= PART 1: MODELLING ================= -->
+<div class="card" id="part1">
+  <h3>1. Modelled Example: How a Boolean Flag Controls a <code>while</code> Loop</h3>
+  <div class="instruction">👉 INSTRUCTION: Click "Next Step" to watch how <code>found</code> and <code>index</code> control the loop.</div>
+
+  <p>A <strong>Boolean flag</strong> is a variable that starts as <code>False</code> (or <code>True</code>) and switches value the moment an event happens. Combining it with <code>while</code> stops the loop as soon as either the goal is met <em>or</em> you run out of items:</p>
+
+  <div class="step-box">
+    <div style="font-size:13px; color:var(--muted); margin-bottom:4px;"><strong>Scenario:</strong> Search <code>codes = ["A1", "B4", "C7", "D2"]</code> for <code>target = "C7"</code>.</div>
+    <div class="step-code" id="step-code">
+      <div class="step-line" data-s="0">found = False</div>
+      <div class="step-line" data-s="0">index = 0</div>
+      <div class="step-line" data-s="1">while not found and index &lt; len(codes):</div>
+      <div class="step-line" data-s="2">&nbsp;&nbsp;&nbsp;&nbsp;if codes[index] == target:</div>
+      <div class="step-line" data-s="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;found = True</div>
+      <div class="step-line" data-s="4">&nbsp;&nbsp;&nbsp;&nbsp;else:</div>
+      <div class="step-line" data-s="4">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;index = index + 1</div>
+    </div>
+    <div id="step-explain" style="font-size:14px; margin:8px 0;"><strong>Click "Next Step"</strong> to begin tracing how the loop searches for <code>"C7"</code>.</div>
+    <div class="step-state">
+      <div class="state-pill"><strong>index:</strong> <span id="st-idx">0</span></div>
+      <div class="state-pill"><strong>codes[index]:</strong> <span id="st-val">"A1"</span></div>
+      <div class="state-pill"><strong>found:</strong> <span id="st-found">False</span></div>
+      <div class="state-pill"><strong>Loop continues?</strong> <span id="st-cont">Yes</span></div>
+    </div>
+    <div class="trace-bar">
+      <button type="button" class="run" id="step-next">▶ Next Step</button>
+      <button type="button" class="reset" id="step-reset">↺ Restart Model</button>
+    </div>
+  </div>
+
+  <div class="idea">💡 <strong>Exam Gold (Avoiding Infinite Loops):</strong> Always include <strong>two</strong> parts in your <code>while</code> condition when searching: <code>not found</code> (stop when matched) <strong>and</strong> <code>index &lt; len(codes)</code> (stop before an <code>IndexError</code> if the item isn’t there).</div>
+</div>
+
+<!-- ================= PART 2: TRACE TABLE ================= -->
+<div class="card" id="part2">
+  <h3>2. Interactive Trace Table: Flag-Controlled Search</h3>
+  <div class="instruction">👉 INSTRUCTION: Dry-run the code below, fill in the blank cells, and click "Check Trace Table".</div>
+
+  <pre class="dark"><code>nums = [5, 12, 8]
+target = 12
+found = False
+i = 0
+
+while not found and i &lt; len(nums):
+    if nums[i] == target:
+        found = True
+    else:
+        i = i + 1</code></pre>
+
+  <div class="table-wrap">
+  <table class="trace" id="trace-table" aria-label="Interactive trace table for Boolean flag search">
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th><code>i</code></th>
+        <th><code>nums[i]</code></th>
+        <th><code>found</code></th>
+        <th><code>not found and i &lt; 3</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="given">Start</td>
+        <td class="given">0</td>
+        <td class="given">—</td>
+        <td class="given">False</td>
+        <td class="given">True</td>
+      </tr>
+      <tr>
+        <td class="given">Loop 1</td>
+        <td><input type="text" class="t-in" data-ans="1" aria-label="Loop 1 i"></td>
+        <td><input type="text" class="t-in" data-ans="5" aria-label="Loop 1 nums[i] checked"></td>
+        <td><input type="text" class="t-in" data-ans="False" data-opt="true" aria-label="Loop 1 found"></td>
+        <td><input type="text" class="t-in" data-ans="True" aria-label="Loop 1 condition"></td>
+      </tr>
+      <tr>
+        <td class="given">Loop 2</td>
+        <td><input type="text" class="t-in" data-ans="1" data-opt="true" aria-label="Loop 2 i"></td>
+        <td><input type="text" class="t-in" data-ans="12" aria-label="Loop 2 nums[i] checked"></td>
+        <td><input type="text" class="t-in" data-ans="True" aria-label="Loop 2 found"></td>
+        <td><input type="text" class="t-in" data-ans="False" aria-label="Loop 2 condition"></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="trace-bar">
+    <button type="button" class="check" id="trace-check">✔ Check Trace Table</button>
+    <button type="button" class="reset" id="trace-reset">↺ Clear Table</button>
+  </div>
+  <div class="trace-fb" id="trace-fb"></div>
+</div>
+
+<!-- ================= PART 3: FADING SCAFFOLDING ================= -->
+<div class="card" id="part3">
+  <h3>3. Practice Tasks: Fading Scaffolding (High → Low)</h3>
+  <div class="instruction">👉 INSTRUCTION: Work through Tasks 1, 2, and 3 in order. Each task gives you slightly less scaffolding than the last.</div>
+
+  <!-- TASK 1: HIGH SCAFFOLD -->
+  <div class="task">
+    <h4>🛠️ Task 1 (Guided — Fill in the Blanks): Simulated PIN Login with Lockout</h4>
+    <p>A security system checks a list of attempted PINs (<code>attempts</code>) against <code>CORRECT_PIN = "4821"</code>. It stops as soon as the user enters the right PIN <strong>or</strong> after <strong>3 failed attempts</strong>.</p>
+    <ol class="steps">
+      <li>Replace each <code>____</code> with the correct Boolean value, operator, or variable.</li>
+      <li>Run and check your solution—it should stop at attempt 2 (<code>"4821"</code>) and print <code>Access granted on attempt 2</code>.</li>
+    </ol>
+    <div class="sandbox" data-check="t1" data-verify="Check Task 1">
+<textarea spellcheck="false">CORRECT_PIN = "4821"
+attempts = ["1111", "4821", "9999"]
+
+authenticated = ____
+tries = 0
+
+while not ____ and tries < ____:
+    guess = attempts[tries]
+    tries = tries + 1
+    if guess == ____:
+        authenticated = ____
+
+if authenticated:
+    print(f"Access granted on attempt {tries}")
+else:
+    print("Account locked")</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;">Start with <code>authenticated = False</code>. Loop condition: <code>while not authenticated and tries &lt; 3:</code>. Inside the <code>if</code>: compare <code>guess == CORRECT_PIN</code> and set <code>authenticated = True</code>.</p>
+    </details>
+  </div>
+
+  <!-- TASK 2: MEDIUM SCAFFOLD -->
+  <div class="task">
+    <h4>🛠️ Task 2 (Partial Scaffold): Search a File with a Boolean Flag</h4>
+    <p>A virtual file <code>users.csv</code> contains <code>username,role</code> records:</p>
+    <pre class="dark"><code>maya,student
+tariq,admin
+elena,teacher
+sam,student</code></pre>
+    <p>Complete the blueprint to search for <code>target = "tariq"</code> using a <code>while</code> loop and a Boolean flag <code>found</code>. Stop searching as soon as you find the user and print their role.</p>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>Found: tariq (admin)</code></pre>
+    <div class="sandbox" data-check="t2" data-verify="Check Task 2">
+<textarea spellcheck="false"># 1. Load users.csv into a 2D list 'users'
+users = []
+with open("users.csv", "r") as f:
+    for line in f:
+        users.append(line.strip().split(","))
+
+target = "tariq"
+found = False
+i = 0
+role = ""
+
+# 2. Write a while loop using 'not found' and 'i < len(users)'
+#    If users[i][0] == target, set found = True and role = users[i][1]
+#    Otherwise add 1 to i
+
+
+# 3. Output
+if found:
+    print(f"Found: {target} ({role})")
+else:
+    print("User not found")</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;"><code>while not found and i &lt; len(users):</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;if users[i][0] == target:</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;found = True</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;role = users[i][1]</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;else:</code><br>
+      <code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i += 1</code></p>
+    </details>
+  </div>
+
+  <!-- TASK 3: LOW SCAFFOLD / EXTENSION -->
+  <div class="task">
+    <h4>🔥 Task 3 (Challenge — Minimal Scaffold): Find &amp; Update a Record in a File</h4>
+    <p>Combine <strong>everything</strong> from this lesson and the last: decomposition, a 2D array, a Boolean-flag <code>while</code> loop, and updating a CSV file.</p>
+    <p>A virtual file <code>scores.csv</code> contains:</p>
+    <pre class="dark"><code>Amir,45
+Chloe,78
+Noah,62</code></pre>
+    <p>Write a program that:</p>
+    <ol class="steps">
+      <li>Loads <code>scores.csv</code> into a 2D list <code>records</code> (<code>[name, int(score)]</code>).</li>
+      <li>Uses a <strong>Boolean flag + <code>while</code> loop</strong> to find <code>target = "Chloe"</code> and updates her score to <code>90</code> (stopping as soon as she is found).</li>
+      <li>Writes the updated <code>records</code> list back to <code>scores.csv</code> in <code>"w"</code> mode.</li>
+    </ol>
+    <p><strong>Expected Output:</strong></p>
+    <pre class="dark"><code>Updated: True
+Amir,45
+Chloe,90
+Noah,62</code></pre>
+    <div class="sandbox" data-check="t3" data-verify="Check Task 3">
+<textarea spellcheck="false">target = "Chloe"
+new_score = 90
+records = []
+
+# 1. Load scores.csv into 'records'
+
+
+# 2. Search using a Boolean flag 'updated' and a while loop
+
+
+# 3. Save updated 'records' back to scores.csv
+
+
+# 4. Print verification
+print(f"Updated: {updated}")
+with open("scores.csv", "r") as f:
+    print(f.read().strip())</textarea>
+    </div>
+    <details class="hint">
+      <summary>💡 Need a hint?</summary>
+      <p style="margin:0;">Start with <code>updated = False</code> and <code>i = 0</code>. Loop <code>while not updated and i &lt; len(records):</code>. When <code>records[i][0] == target</code>, set <code>records[i][1] = new_score</code> and <code>updated = True</code>.</p>
+    </details>
+  </div>
+
+  <div class="guide"><strong>Problem-Solving Checklist (Paper 2):</strong>
+    <ul>
+      <li>Use a <code>while</code> loop with a Boolean flag when a loop can exit <strong>early</strong> (e.g., item found, valid input entered).</li>
+      <li>Always include a bounds check (<code>i &lt; len(array)</code> or <code>tries &lt; MAX</code>) so the loop cannot run forever or crash.</li>
+      <li>Decompose file updates into <strong>Load (<code>"r"</code>) → Flag Search/Update → Save (<code>"w"</code>)</strong>.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= SELF-CHECK ================= -->
+<div class="card">
+  <h3>✅ End-of-Lesson Self-Check</h3>
+  <ul class="checklist">
+    <li><label><input type="checkbox"> I can explain why a Boolean flag + <code>while</code> loop is better than a <code>for</code> loop for stopping early.</label></li>
+    <li><label><input type="checkbox"> I can trace a <code>while not found and i &lt; len(arr):</code> loop accurately in a trace table.</label></li>
+    <li><label><input type="checkbox"> I can combine a flag-controlled search with loading and saving a CSV file.</label></li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+// Interactive Modelled Stepper
+const stepFrames = [
+  { line: 0, idx: "0", val: '"A1"', found: "False", cont: "Yes", text: "<strong>Initialise:</strong> <code>found</code> starts as <code>False</code> and <code>index</code> starts at <code>0</code> (the first item)." },
+  { line: 1, idx: "0", val: '"A1"', found: "False", cont: "Yes", text: "<strong>Check condition:</strong> <code>not False</code> is <code>True</code> AND <code>0 &lt; 4</code> is <code>True</code> → enter loop." },
+  { line: 2, idx: "0", val: '"A1"', found: "False", cont: "Yes", text: "<strong>Compare:</strong> Is <code>codes[0]</code> (<code>\"A1\"</code>) equal to <code>\"C7\"</code>? No → jump to <code>else</code>." },
+  { line: 4, idx: "1", val: '"B4"', found: "False", cont: "Yes", text: "<strong>Increment:</strong> <code>index</code> becomes <code>1</code>. Next check: <code>codes[1]</code> is <code>\"B4\"</code> ≠ <code>\"C7\"</code>." },
+  { line: 4, idx: "2", val: '"C7"', found: "False", cont: "Yes", text: "<strong>Increment:</strong> <code>index</code> becomes <code>2</code>. Next check: <code>codes[2]</code> is <code>\"C7\"</code>!" },
+  { line: 3, idx: "2", val: '"C7"', found: "True", cont: "No!", text: "<strong>Flag flipped!</strong> <code>codes[2] == \"C7\"</code> is <code>True</code>, so <code>found</code> becomes <code>True</code>." },
+  { line: 1, idx: "2", val: '"C7"', found: "True", cont: "Stop", text: "<strong>Loop exits early:</strong> <code>not found</code> is now <code>False</code>, so Python never even checks <code>codes[3]</code> (<code>\"D2\"</code>)!" }
+];
+let curStep = -1;
+const stepLines = document.querySelectorAll(".step-line");
+const stepExplain = document.getElementById("step-explain");
+const stIdx = document.getElementById("st-idx");
+const stVal = document.getElementById("st-val");
+const stFound = document.getElementById("st-found");
+const stCont = document.getElementById("st-cont");
+
+function renderStep(n) {
+  stepLines.forEach(el => el.classList.remove("active"));
+  if (n < 0) {
+    stepExplain.innerHTML = '<strong>Click "Next Step"</strong> to begin tracing how the loop searches for <code>"C7"</code>.';
+    stIdx.textContent = "0"; stVal.textContent = '"A1"'; stFound.textContent = "False"; stCont.textContent = "Yes";
+    return;
+  }
+  const f = stepFrames[n];
+  stepLines.forEach(el => { if (Number(el.dataset.s) === f.line) el.classList.add("active"); });
+  stepExplain.innerHTML = f.text;
+  stIdx.textContent = f.idx;
+  stVal.textContent = f.val;
+  stFound.textContent = f.found;
+  stCont.textContent = f.cont;
+}
+document.getElementById("step-next").addEventListener("click", () => {
+  curStep = (curStep + 1) % stepFrames.length;
+  renderStep(curStep);
+});
+document.getElementById("step-reset").addEventListener("click", () => {
+  curStep = -1;
+  renderStep(curStep);
+});
+
+// Interactive Trace Table Checker
+const traceInputs = document.querySelectorAll("#trace-table input.t-in");
+const traceFb = document.getElementById("trace-fb");
+
+document.getElementById("trace-check").addEventListener("click", () => {
+  let ok = 0, total = 0;
+  const hints = [];
+  traceInputs.forEach(inp => {
+    inp.classList.remove("cell-ok", "cell-bad");
+    const raw = inp.value.trim();
+    const exp = inp.dataset.ans;
+    if (inp.dataset.opt === "true" && raw === "") { inp.classList.add("cell-ok"); return; }
+    total++;
+    if (raw.toLowerCase() === exp.toLowerCase()) {
+      inp.classList.add("cell-ok");
+      ok++;
+    } else {
+      inp.classList.add("cell-bad");
+      hints.push(`• ${inp.getAttribute("aria-label")}: you entered "${raw || "(blank)"}", expected ${exp}`);
+    }
+  });
+  if (hints.length === 0) {
+    traceFb.className = "trace-fb pass";
+    traceFb.textContent = "🎉 Spot on! You traced the Boolean flag and loop exit condition perfectly.";
+  } else {
+    traceFb.className = "trace-fb fail";
+    traceFb.textContent = `❌ ${ok}/${total} entered cells correct:\n` + hints.join("\n");
+  }
+});
+
+document.getElementById("trace-reset").addEventListener("click", () => {
+  traceInputs.forEach(inp => { inp.value = ""; inp.classList.remove("cell-ok", "cell-bad"); });
+  traceFb.className = "trace-fb"; traceFb.textContent = "";
+});
+
+// Pyodide Setup
+let pyodideReady = null;
+const statusEl = document.getElementById("py-status");
+async function initPyodide() {
+  if (!pyodideReady) {
+    pyodideReady = loadPyodide().then(py => {
+      statusEl.textContent = "✅ Python is ready! Virtual CSV files are loaded — click Run on any task.";
+      statusEl.style.color = "#00796b";
+      return py;
+    }).catch(err => {
+      statusEl.textContent = "⚠️ Could not load Python engine. Check your internet connection.";
+      statusEl.style.color = "#c62828";
+      throw err;
+    });
+  }
+  return pyodideReady;
+}
+initPyodide();
+
+const seedFilesPy = `
+with open("users.csv", "w") as _f:
+    _f.write("maya,student\\ntariq,admin\\nelena,teacher\\nsam,student\\n")
+
+with open("scores.csv", "w") as _f:
+    _f.write("Amir,45\\nChloe,78\\nNoah,62\\n")
+`;
+
+const checks = {
+  t1: `
+assert 'authenticated' in globals() and authenticated is True, "authenticated should become True when '4821' is matched."
+assert 'tries' in globals() and tries == 2, f"Expected tries == 2 (stops early!), got {globals().get('tries')}"
+assert _out.strip() == "Access granted on attempt 2", f"Expected 'Access granted on attempt 2', got '{_out.strip()}'"
+`,
+  t2: `
+assert 'while' in _user_code, "Use a while loop with your Boolean flag."
+assert 'found' in globals() and found is True, "Set found = True when target 'tariq' is matched."
+assert _out.strip() == "Found: tariq (admin)", f"Expected 'Found: tariq (admin)', got '{_out.strip()}'"
+`,
+  t3: `
+assert 'while' in _user_code, "Use a while loop with a Boolean flag to search records."
+assert 'updated' in globals() and updated is True, "Set updated = True once Chloe's score is changed."
+with open("scores.csv", "r") as _f:
+    _saved = [l.strip() for l in _f.readlines() if l.strip()]
+assert _saved == ["Amir,45", "Chloe,90", "Noah,62"], f"Expected ['Amir,45', 'Chloe,90', 'Noah,62'] in scores.csv, got {_saved}"
+`
+};
+
+document.querySelectorAll(".sandbox").forEach(box => {
+  const ta = box.querySelector("textarea");
+  const initialCode = ta.value;
+  const checkKey = box.dataset.check;
+  const verifyLabel = box.dataset.verify || "Check Answer";
+  ta.style.minHeight = Math.max(140, initialCode.split("\n").length * 22 + 24) + "px";
+
+  const head = document.createElement("div");
+  head.className = "sandbox-head";
+  head.textContent = "🐍 Python Workspace (Editable)";
+  box.insertBefore(head, ta);
+
+  const btnBar = document.createElement("div");
+  btnBar.className = "buttons";
+  const runBtn = document.createElement("button"); runBtn.className = "run"; runBtn.textContent = "▶ Run";
+  const checkBtn = document.createElement("button"); checkBtn.className = "check"; checkBtn.textContent = "✔ " + verifyLabel;
+  const resetBtn = document.createElement("button"); resetBtn.className = "reset"; resetBtn.textContent = "↺ Reset";
+  btnBar.append(runBtn, checkBtn, resetBtn);
+
+  const outPre = document.createElement("pre"); outPre.className = "output"; outPre.textContent = "Output will appear here...";
+  const fbDiv = document.createElement("div"); fbDiv.className = "feedback";
+  box.append(btnBar, outPre, fbDiv);
+
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const s = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, s) + "    " + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+    }
+  });
+
+  async function execute(verify) {
+    runBtn.disabled = checkBtn.disabled = true;
+    outPre.classList.remove("error"); outPre.textContent = "Running...";
+    fbDiv.className = "feedback"; fbDiv.textContent = "";
+    try {
+      const py = await initPyodide();
+      const wrapper = `
+import sys, io
+${seedFilesPy}
+_buf = io.StringIO()
+_old_stdout = sys.stdout
+sys.stdout = _buf
+_err = None
+_user_code = ${JSON.stringify(ta.value)}
+try:
+    exec(_user_code, globals())
+except Exception as e:
+    _err = f"{type(e).__name__}: {e}"
+finally:
+    sys.stdout = _old_stdout
+_out = _buf.getvalue()
+`;
+      await py.runPythonAsync(`
+for _k in list(globals().keys()):
+    if not _k.startswith("__") and _k not in ("sys", "io"):
+        del globals()[_k]
+`);
+      await py.runPythonAsync(wrapper);
+      const err = py.globals.get("_err");
+      const out = py.globals.get("_out");
+      if (err) {
+        outPre.classList.add("error"); outPre.textContent = err;
+        if (verify) { fbDiv.className = "feedback fail"; fbDiv.textContent = "❌ Fix the Python error above first, then check again."; }
+      } else {
+        outPre.textContent = out || "(Program finished with no printed output)";
+        if (verify && checkKey && checks[checkKey]) {
+          try {
+            await py.runPythonAsync(checks[checkKey]);
+            fbDiv.className = "feedback pass";
+            fbDiv.textContent = "🎉 Spot on! Nice work using a Boolean flag and while loop.";
+          } catch (assertErr) {
+            const msg = String(assertErr).split("AssertionError:").pop().trim();
+            fbDiv.className = "feedback fail"; fbDiv.textContent = "❌ Not quite yet:\n" + msg;
+          }
+        }
+      }
+    } catch (e) {
+      outPre.classList.add("error"); outPre.textContent = String(e);
+    } finally {
+      runBtn.disabled = checkBtn.disabled = false;
+    }
+  }
+
+  runBtn.addEventListener("click", () => execute(false));
+  checkBtn.addEventListener("click", () => execute(true));
+  resetBtn.addEventListener("click", () => {
+    ta.value = initialCode; outPre.classList.remove("error");
+    outPre.textContent = "Output will appear here...";
+    fbDiv.className = "feedback"; fbDiv.textContent = "";
+  });
+});
+</script>
+</body>
+</html>
